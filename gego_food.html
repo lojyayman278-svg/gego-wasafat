@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>𝒢ℯℊℴ 𝚔𝚒𝚝𝚌𝚑𝚎𝚗</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='70' font-size='80' fill='green'>G</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff6b6b;
+      --secondary: #f9c74f;
+      --bg-gradient: linear-gradient(120deg, #fffefa, #fff4e1);
+    }
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: #333;
+      text-align: center;
+      font-size: 18px;
+    }
+    .container { padding: 20px; flex: 1 0 auto; width: 100%; max-width: 900px; margin: 0 auto; }
+    h1 { color: var(--primary); font-size: 3rem; margin: 20px 0 5px; text-shadow: 1px 1px 0px #fff; }
+    .tagline { color: #777; margin-bottom: 30px; font-size: 1.3rem; }
+    .search-box input {
+      width: 95%; padding: 15px 20px; border-radius: 30px; border: 2px solid var(--secondary);
+      outline: none; font-size: 1.2rem; transition: 0.3s; background: white; margin-bottom: 25px;
+    }
+    .nav-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 30px; }
+    .nav-btn {
+      background: var(--primary); color: white; border: none; padding: 18px;
+      border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s;
+    }
+    .nav-btn.active { background: #e63946; box-shadow: inset 0 4px 8px rgba(0,0,0,0.2); }
+    .recipes-grid { display: none; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px; animation: fadeIn 0.4s ease; }
+    .recipe-card-btn {
+      background: linear-gradient(135deg, #f9c74f, #f8b500);
+      padding: 20px 10px; border-radius: 20px; border: none; cursor: pointer;
+      font-size: 1.1rem; font-weight: bold; color: #333; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      min-height: 80px; transition: 0.3s;
+    }
+    .detail-box {
+      margin: 30px auto; background: white; border-radius: 25px;
+      padding: 30px; box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+      display: none; text-align: right; border-top: 8px solid var(--primary);
+    }
+    .section-title { color: var(--primary); font-weight: bold; border-bottom: 2px solid var(--secondary); display: inline-block; margin-bottom: 15px; }
+    .ing-section { background: #fff9eb; padding: 20px; border-radius: 20px; margin-top: 20px; border: 1px dashed var(--secondary); }
+    .method-section { background: #f0fdf4; padding: 20px; border-radius: 20px; margin-top: 20px; border: 1px dashed #22c55e; }
+    footer { flex-shrink: 0; background: #333; color: #fff; padding: 25px; margin-top: 50px; font-size: 1.1rem; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>𝒢ℯℊℴ 𝚔𝚒𝚝𝚌𝚑𝚎𝚗</h1>
+    <p class="tagline">وصفات هنية لكل ست مصرية</p>
+
+    <div class="search-box">
+      <input type="text" id="recipeSearch" placeholder="ابحثي عن أي أكلة هنا..." onkeyup="search()">
+    </div>
+
+    <div class="nav-container">
+      <button class="nav-btn" onclick="openCat('food', this)"><i class="fas fa-utensils"></i> الغداء</button>
+      <button class="nav-btn" onclick="openCat('dessert', this)"><i class="fas fa-cookie-bite"></i> الحلويات</button>
+      <button class="nav-btn" onclick="openCat('breakfast', this)"><i class="fas fa-bread-slice"></i> الفطور</button>
+      <button class="nav-btn" onclick="openCat('drinks', this)"><i class="fas fa-glass-cheers"></i> المشروبات</button>
+    </div>
+
+    <div id="food" class="recipes-grid"></div>
+    <div id="dessert" class="recipes-grid"></div>
+    <div id="breakfast" class="recipes-grid"></div>
+    <div id="drinks" class="recipes-grid"></div>
+
+    <div id="detailBox" class="detail-box">
+      <h2 id="dTitle" style="color:var(--primary); font-size: 2.2rem; margin:0;"></h2>
+      <p id="dDesc" style="font-size: 1.2rem; color: #555; margin: 15px 0;"></p>
+      
+      <div class="ing-section">
+        <h3 class="section-title"><i class="fas fa-list-check"></i> المكونات:</h3>
+        <ul id="dIng" style="line-height: 1.8;"></ul>
+      </div>
+
+      <div class="method-section">
+        <h3 class="section-title"><i class="fas fa-fire-burner"></i> طريقة التحضير:</h3>
+        <p id="dSteps" style="line-height: 1.8; white-space: pre-line;"></p>
+      </div>
+
+      <button onclick="window.print()" class="nav-btn" style="width:100%; margin-top:20px; background:#444;">
+        <i class="fas fa-print"></i> طباعة الوصفة
+      </button>
+    </div>
+  </div>
+
+  <footer>© 2026 ℊℯℊℴ | مطبخ جيجو - جميع الحقوق محفوظة</footer>
+
+  <script>
+    const data = {
+      food: [
+        { name:'شاورما دجاج', desc:'تتبيلة الشاورما الأصلية.', ing:['صدور دجاج', 'زبادي', 'ثوم وخل', 'بهارات شاورما'], steps:'1. تبل الدجاج بالزبادي والخل والبهارات.\n2. اتركها في الثلاجة ساعتين.\n3. شوحها في طاسة ساخنة جداً حتى تتحمر.' },
+        { name:'برياني ملكي', desc:'أرز بسمتي فاخر بالدجاج.', ing:['أرز بسمتي', 'دجاج', 'بهارات برياني', 'زعفران'], steps:'1. اسلق الأرز نصف سلقة.\n2. اطبخ الدجاج مع البهارات والبصل.\n3. ضع الأرز فوق الدجاج والزعفران واتركه على نار هادئة.' },
+        { name:'مسقعة باللحم', desc:'باذنجان مسبك باللحم المفروم.', ing:['باذنجان مقلي', 'لحم مفروم', 'صلصة طماطم', 'ثوم'], steps:'1. عصج اللحم المفروم.\n2. رص الباذنجان في صينية مع اللحم والصلصة.\n3. ادخلها الفرن حتى تتسبك.' },
+        { name:'سلمون مشوي', desc:'سلمون صحي بصوص الليمون.', ing:['قطع سلمون', 'زبدة وثوم', 'ليمون وأعشاب'], steps:'1. تبل السلمون بالملح والفلفل والليمون.\n2. ضعه في صينية مع الزبدة والثوم.\n3. ادخله الفرن لمدة 15 دقيقة.' },
+        { name:'كفتة مشوية', desc:'كفتة الحاتي المظبوطة.', ing:['لحم مفروم بنسبة دهن', 'بصل مبشور', 'بهارات كفتة'], steps:'1. اخلط اللحم مع تفل البصل والبهارات.\n2. صبع الكفتة على أسياخ.\n3. اشويها على الفحم أو في الفرن مع قطعة فحم.' },
+        { name:'مكرونة بشاميل', desc:'بشاميل كريمي دسم.', ing:['مكرونة', 'لحم مفروم', 'دقيق ولبن', 'سمن'], steps:'1. اسلق المكرونة وعصج اللحم.\n2. حضر البشاميل.\n3. رص الصينية وادخلها الفرن.' },
+        { name:'ملوخية بالفراخ', desc:'ملوخية مصرية بالطشة.', ing:['ملوخية', 'شوربة فراخ', 'ثوم وكزبرة'], steps:'1. اغلي الشوربة وضيف الملوخية.\n2. حضر الطشة بالثوم والكزبرة والسمن.\n3. ضيف الطشة على الملوخية فوراً.' }
+      ],
+      dessert: [
+        { name:'أرز باللبن', desc:'كريمي مثل المحلات.', ing:['أرز', 'لبن', 'قشطة', 'سكر'], steps:'1. اسلق الأرز في الماء.\n2. ضيف اللبن والسكر والقشطة.\n3. قلب حتى يثقل القوام وصبها في أطباق.' },
+        { name:'بسبوسة', desc:'مرملة ودايبة.', ing:['سميد بسبوسة', 'سمن', 'زبادي', 'شربات'], steps:'1. ابس السميد بالسمن.\n2. ضيف الزبادي وافردها في صينية.\n3. اسقيها بالشربات الساخن فور خروجها.' },
+        { name:'براونيز نوتيلا', desc:'عشاق الشوكولاتة.', ing:['نوتيلا', 'بيض', 'دقيق'], steps:'1. اخلط النوتيلا مع البيض.\n2. ضيف الدقيق بالتدريج.\n3. اخبزها في الفرن لمدة 20 دقيقة.' },
+        { name:'كنافة بالمانجو', desc:'حلو الصيف المنعش.', ing:['كنافة', 'سمن', 'كريمة خفق', 'قطع مانجو'], steps:'1. حمر الكنافة في السمن.\n2. ضع طبقة كنافة ثم كريمة ثم مانجو.\n3. كرر الطبقات وزينها بالمانجو.' }
+      ],
+      breakfast: [
+        { name:'شكشوكة', desc:'بيض بالخضار والصلصة.', ing:['بيض', 'طماطم', 'بصل وفلفل'], steps:'1. شوح البصل والفلفل والطماطم.\n2. ضيف البيض فوقهم.\n3. غطِ الطاسة حتى ينضج البيض.' },
+        { name:'فول مدمس', desc:'طبق الفول المصري.', ing:['فول', 'طحينة', 'زيت وليمون'], steps:'1. سخن الفول واهرسه.\n2. ضيف الليمون والملح والكمون.\n3. ضعي الطحينة والزيت على الوجه.' },
+        { name:'فطيرة مشلتت', desc:'فطير ريفي مورق.', ing:['دقيق', 'ماء وملح', 'سمن بلدي'], steps:'1. اعجن الدقيق واتركه يرتاح.\n2. افرد العجين بالسمن البلدي وقطعه طبقات.\n3. سويها في الفرن وقدميها مع العسل.' }
+      ],
+      drinks: [
+        { name:'شاي كرك', desc:'شاي عدني دافئ.', ing:['شاي خرز', 'لبن مبخر', 'هيل وقرنفل'], steps:'1. اغلي الماء مع الشاي والتوابل.\n2. ضيف اللبن واتركه يغلي.\n3. صفيه وقدميه ساخناً.' },
+        { name:'موهيتو ليمون', desc:'منعش للصيف.', ing:['ليمون', 'نعناع', 'صودا', 'ثلج'], steps:'1. اهرس الليمون والنعناع في الكوب.\n2. ضيف الثلج المجروش.\n3. صب الصودا (سفن أب) فوقهم.' }
+      ]
+    };
+
+    function openCat(id, btn) {
+      document.querySelectorAll('.recipes-grid').forEach(g => g.style.display = 'none');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const grid = document.getElementById(id);
+      grid.style.display = 'grid'; 
+      btn.classList.add('active');
+      grid.innerHTML = '';
+      data[id].forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'recipe-card-btn';
+        b.innerHTML = `<span>${item.name}</span>`;
+        b.onclick = () => showDetail(item);
+        grid.appendChild(b);
+      });
+      document.getElementById('detailBox').style.display = 'none';
+    }
+
+    function showDetail(item) {
+      document.getElementById('dTitle').innerText = item.name;
+      document.getElementById('dDesc').innerText = item.desc;
+      document.getElementById('dSteps').innerText = item.steps;
+      const list = document.getElementById('dIng');
+      list.innerHTML = '';
+      item.ing.forEach(i => {
+        const li = document.createElement('li');
+        li.innerText = i;
+        list.appendChild(li);
+      });
+      const box = document.getElementById('detailBox');
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function search() {
+      const q = document.getElementById('recipeSearch').value;
+      if(q.length < 2) return;
+      for(const cat in data) {
+        const found = data[cat].find(i => i.name.includes(q));
+        if(found) { showDetail(found); break; }
+      }
+    }
+  </script>
+</body>
+</html>
